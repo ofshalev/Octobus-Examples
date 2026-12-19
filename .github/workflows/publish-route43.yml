@@ -1,0 +1,36 @@
+name: Publish Superbus 43 GTFS routes
+on:
+  push:
+    paths:
+      - 'tools/build_route43.py'
+      - '.github/workflows/publish-route43.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '45 2 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: publish-superbus43
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Extract both directions from official GTFS
+        run: python tools/build_route43.py
+      - name: Commit generated packages
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add driver/82/routes/43/outbound.json driver/82/routes/43/inbound.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh Superbus 43 approved GTFS packages'
+            git pull --rebase origin main
+            git push origin main
+          fi
