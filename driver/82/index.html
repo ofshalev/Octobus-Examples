@@ -208,20 +208,20 @@ function followBus(){
 
 function update(){
  const primary=el('next'),secondary=el('following');
- const makeRow=(host,item)=>{
+ const makeRow=(host,item,previous=null)=>{
    host.replaceChildren();
    if(typeof item==='string'){host.textContent=item;return}
    if(!item){host.style.display='none';return}
    host.style.display='grid';
    const dist=document.createElement('span'),symbol=document.createElement('span'),name=document.createElement('span');
    dist.className='nav-distance';symbol.className='nav-symbol';name.className='nav-object';
-   const d=Math.max(0,Math.round(item.at-position.along));
+   const d=Math.max(0,Math.round(item.at-(previous?.at??position.along)));
    dist.textContent=d+' מ׳';
    symbol.textContent=item.kind==='stop'?'🚏':item.direction==='ימינה'?'↱':'↰';
    name.textContent=item.kind==='stop'?item.name:'פנייה '+item.direction;
    host.append(dist,symbol,name);
  };
- const show=(first,second)=>{makeRow(primary,first);makeRow(secondary,second);secondary.style.display=second?'grid':'none'};
+ const show=(first,second)=>{makeRow(primary,first);makeRow(secondary,second,first);secondary.style.display=second?'grid':'none'};
  if(stops().some(([code])=>!code)){show('ממתין לנתוני מסלול מאומתים','');return}if(!stops().length){show('אין מסלול מוגדר — ממתין להגדרת תחנות','');return}if(!route){show('יש לטעון מסלול GTFS','');return}
  let position;
  if(sim){position={along:routeCum[simIndex],off:0}}
